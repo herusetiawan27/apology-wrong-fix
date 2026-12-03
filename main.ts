@@ -34,6 +34,9 @@ function validate(text: string): void {
   if (text.includes("\n") || text.includes("\r")) {
     throw new Error("entry must be a single line");
   }
+  if (text !== text.trim()) {
+    throw new Error("entry must not have leading or trailing whitespace");
+  }
   // One sentence: exactly one sentence-ending mark, at the very end.
   const terminators = text.match(/[.!?]/g) ?? [];
   if (terminators.length !== 1 || !/[.!?]$/.test(text)) {
@@ -53,7 +56,12 @@ function main(): void {
     throw new Error("round-trip mismatch writing entry.txt");
   }
   validate(back);
-  console.log(`wrote ${[...ENTRY].length} characters to ${outPath}`);
+  // Bytes matter too: an exact tie on Judge win rate goes to the smaller
+  // text, so report both counts.
+  console.log(
+    `wrote ${[...ENTRY].length} characters (${Buffer.byteLength(ENTRY, "utf8")} bytes) to ${outPath}`,
+  );
+  console.log(ENTRY);
 }
 
 main();
